@@ -20,19 +20,20 @@ package fake
 
 import (
 	v1 "github.com/cnrancher/rancher-flat-network/pkg/apis/flatnetwork.pandaria.io/v1"
-	flatnetworkpandariaiov1 "github.com/cnrancher/rancher-flat-network/pkg/generated/clientset/versioned/typed/flatnetwork.pandaria.io/v1"
+	flatnetworkpandariaiov1 "github.com/cnrancher/rancher-flat-network/pkg/generated/applyconfiguration/flatnetwork.pandaria.io/v1"
+	typedflatnetworkpandariaiov1 "github.com/cnrancher/rancher-flat-network/pkg/generated/clientset/versioned/typed/flatnetwork.pandaria.io/v1"
 	gentype "k8s.io/client-go/gentype"
 )
 
 // fakeFlatNetworkSubnets implements FlatNetworkSubnetInterface
 type fakeFlatNetworkSubnets struct {
-	*gentype.FakeClientWithList[*v1.FlatNetworkSubnet, *v1.FlatNetworkSubnetList]
+	*gentype.FakeClientWithListAndApply[*v1.FlatNetworkSubnet, *v1.FlatNetworkSubnetList, *flatnetworkpandariaiov1.FlatNetworkSubnetApplyConfiguration]
 	Fake *FakeFlatnetworkV1
 }
 
-func newFakeFlatNetworkSubnets(fake *FakeFlatnetworkV1, namespace string) flatnetworkpandariaiov1.FlatNetworkSubnetInterface {
+func newFakeFlatNetworkSubnets(fake *FakeFlatnetworkV1, namespace string) typedflatnetworkpandariaiov1.FlatNetworkSubnetInterface {
 	return &fakeFlatNetworkSubnets{
-		gentype.NewFakeClientWithList[*v1.FlatNetworkSubnet, *v1.FlatNetworkSubnetList](
+		gentype.NewFakeClientWithListAndApply[*v1.FlatNetworkSubnet, *v1.FlatNetworkSubnetList, *flatnetworkpandariaiov1.FlatNetworkSubnetApplyConfiguration](
 			fake.Fake,
 			namespace,
 			v1.SchemeGroupVersion.WithResource("flatnetworksubnets"),

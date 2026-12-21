@@ -25,9 +25,9 @@ import (
 // Interface provides access to all the informers in this group version.
 type Interface interface {
 	// FlatNetworkIPs returns a FlatNetworkIPInformer.
-	FlatNetworkIPs() FlatNetworkIPInformer
+	FlatNetworkIPs() TypedFlatNetworkIPInformer
 	// FlatNetworkSubnets returns a FlatNetworkSubnetInformer.
-	FlatNetworkSubnets() FlatNetworkSubnetInformer
+	FlatNetworkSubnets() TypedFlatNetworkSubnetInformer
 }
 
 type version struct {
@@ -41,12 +41,12 @@ func New(f internalinterfaces.SharedInformerFactory, namespace string, tweakList
 	return &version{factory: f, namespace: namespace, tweakListOptions: tweakListOptions}
 }
 
-// FlatNetworkIPs returns a FlatNetworkIPInformer.
-func (v *version) FlatNetworkIPs() FlatNetworkIPInformer {
+// FlatNetworkIPs returns a TypedFlatNetworkIPInformer.
+func (v *version) FlatNetworkIPs() TypedFlatNetworkIPInformer {
 	return &flatNetworkIPInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
-// FlatNetworkSubnets returns a FlatNetworkSubnetInformer.
-func (v *version) FlatNetworkSubnets() FlatNetworkSubnetInformer {
+// FlatNetworkSubnets returns a TypedFlatNetworkSubnetInformer.
+func (v *version) FlatNetworkSubnets() TypedFlatNetworkSubnetInformer {
 	return &flatNetworkSubnetInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }

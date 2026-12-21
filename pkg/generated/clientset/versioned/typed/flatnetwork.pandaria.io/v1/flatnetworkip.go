@@ -22,6 +22,7 @@ import (
 	context "context"
 
 	flatnetworkpandariaiov1 "github.com/cnrancher/rancher-flat-network/pkg/apis/flatnetwork.pandaria.io/v1"
+	applyconfigurationflatnetworkpandariaiov1 "github.com/cnrancher/rancher-flat-network/pkg/generated/applyconfiguration/flatnetwork.pandaria.io/v1"
 	scheme "github.com/cnrancher/rancher-flat-network/pkg/generated/clientset/versioned/scheme"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	types "k8s.io/apimachinery/pkg/types"
@@ -47,18 +48,21 @@ type FlatNetworkIPInterface interface {
 	List(ctx context.Context, opts metav1.ListOptions) (*flatnetworkpandariaiov1.FlatNetworkIPList, error)
 	Watch(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error)
 	Patch(ctx context.Context, name string, pt types.PatchType, data []byte, opts metav1.PatchOptions, subresources ...string) (result *flatnetworkpandariaiov1.FlatNetworkIP, err error)
+	Apply(ctx context.Context, flatNetworkIP *applyconfigurationflatnetworkpandariaiov1.FlatNetworkIPApplyConfiguration, opts metav1.ApplyOptions) (result *flatnetworkpandariaiov1.FlatNetworkIP, err error)
+	// Add a +genclient:noStatus comment above the type to avoid generating ApplyStatus().
+	ApplyStatus(ctx context.Context, flatNetworkIP *applyconfigurationflatnetworkpandariaiov1.FlatNetworkIPApplyConfiguration, opts metav1.ApplyOptions) (result *flatnetworkpandariaiov1.FlatNetworkIP, err error)
 	FlatNetworkIPExpansion
 }
 
 // flatNetworkIPs implements FlatNetworkIPInterface
 type flatNetworkIPs struct {
-	*gentype.ClientWithList[*flatnetworkpandariaiov1.FlatNetworkIP, *flatnetworkpandariaiov1.FlatNetworkIPList]
+	*gentype.ClientWithListAndApply[*flatnetworkpandariaiov1.FlatNetworkIP, *flatnetworkpandariaiov1.FlatNetworkIPList, *applyconfigurationflatnetworkpandariaiov1.FlatNetworkIPApplyConfiguration]
 }
 
 // newFlatNetworkIPs returns a FlatNetworkIPs
 func newFlatNetworkIPs(c *FlatnetworkV1Client, namespace string) *flatNetworkIPs {
 	return &flatNetworkIPs{
-		gentype.NewClientWithList[*flatnetworkpandariaiov1.FlatNetworkIP, *flatnetworkpandariaiov1.FlatNetworkIPList](
+		gentype.NewClientWithListAndApply[*flatnetworkpandariaiov1.FlatNetworkIP, *flatnetworkpandariaiov1.FlatNetworkIPList, *applyconfigurationflatnetworkpandariaiov1.FlatNetworkIPApplyConfiguration](
 			"flatnetworkips",
 			c.RESTClient(),
 			scheme.ParameterCodec,

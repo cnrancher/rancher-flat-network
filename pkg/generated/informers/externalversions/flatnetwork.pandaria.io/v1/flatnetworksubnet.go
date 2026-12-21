@@ -34,11 +34,39 @@ import (
 )
 
 // FlatNetworkSubnetInformer provides access to a shared informer and lister for
-// FlatNetworkSubnets.
+// FlatNetworkSubnets. Prefer using the type-safe variant (see [TypedFlatNetworkSubnetInformer]).
 type FlatNetworkSubnetInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() flatnetworkpandariaiov1.FlatNetworkSubnetLister
 }
+
+// TypedFlatNetworkSubnetInformer provides access to a shared informer and lister for
+// FlatNetworkSubnets, including the type-safe TypedInformer variant.
+// It is a superset of FlatNetworkSubnetInformer.
+type TypedFlatNetworkSubnetInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() FlatNetworkSubnetIndexInformer
+	Lister() flatnetworkpandariaiov1.FlatNetworkSubnetLister
+}
+
+// FlatNetworkSubnetIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type FlatNetworkSubnetIndexInformer cache.TypedSharedIndexInformer[*apisflatnetworkpandariaiov1.FlatNetworkSubnet]
+
+// FlatNetworkSubnetHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for FlatNetworkSubnet.
+type FlatNetworkSubnetHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apisflatnetworkpandariaiov1.FlatNetworkSubnet]
+
+// FlatNetworkSubnetDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for FlatNetworkSubnet.
+type FlatNetworkSubnetDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apisflatnetworkpandariaiov1.FlatNetworkSubnet]
+
+// FlatNetworkSubnetFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for FlatNetworkSubnet.
+type FlatNetworkSubnetFilteringHandler = cache.TypedFilteringResourceEventHandler[*apisflatnetworkpandariaiov1.FlatNetworkSubnet]
+
+// FlatNetworkSubnetIndexers is a specialization of [cache.TypedIndexers] for FlatNetworkSubnet.
+type FlatNetworkSubnetIndexers = cache.TypedIndexers[*apisflatnetworkpandariaiov1.FlatNetworkSubnet]
+
+// DeletedFlatNetworkSubnet is a specialization of [cache.DeletedObject] for FlatNetworkSubnet.
+type DeletedFlatNetworkSubnet = cache.DeletedObject[*apisflatnetworkpandariaiov1.FlatNetworkSubnet]
 
 type flatNetworkSubnetInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -49,25 +77,49 @@ type flatNetworkSubnetInformer struct {
 // NewFlatNetworkSubnetInformer constructs a new informer for FlatNetworkSubnet type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFlatNetworkSubnetInformer]).
 func NewFlatNetworkSubnetInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
 	return NewFlatNetworkSubnetInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedFlatNetworkSubnetInformer constructs a new informer for FlatNetworkSubnet type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFlatNetworkSubnetInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers FlatNetworkSubnetIndexers) FlatNetworkSubnetIndexInformer {
+	return NewTypedFlatNetworkSubnetInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredFlatNetworkSubnetInformer constructs a new informer for FlatNetworkSubnet type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredFlatNetworkSubnetInformer]).
 func NewFilteredFlatNetworkSubnetInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return NewFlatNetworkSubnetInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+	return NewTypedFlatNetworkSubnetInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredFlatNetworkSubnetInformer constructs a new informer for FlatNetworkSubnet type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredFlatNetworkSubnetInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers FlatNetworkSubnetIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) FlatNetworkSubnetIndexInformer {
+	return NewTypedFlatNetworkSubnetInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
 }
 
 // NewFlatNetworkSubnetInformerWithOptions constructs a new informer for FlatNetworkSubnet type with additional options.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFlatNetworkSubnetInformerWithOptions]).
 func NewFlatNetworkSubnetInformerWithOptions(client versioned.Interface, namespace string, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedFlatNetworkSubnetInformerWithOptions(client, namespace, options)
+}
+
+// NewTypedFlatNetworkSubnetInformerWithOptions constructs a new informer for FlatNetworkSubnet type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFlatNetworkSubnetInformerWithOptions(client versioned.Interface, namespace string, options internalinterfaces.InformerOptions) FlatNetworkSubnetIndexInformer {
 	gvr := schema.GroupVersionResource{Group: "flatnetwork.pandaria.io", Version: "v1", Resource: "flatnetworksubnets"}
 	identifier := options.InformerName.WithResource(gvr)
 	tweakListOptions := options.TweakListOptions
-	return cache.NewSharedIndexInformerWithOptions(
+	return cache.NewTypedSharedIndexInformer[*apisflatnetworkpandariaiov1.FlatNetworkSubnet](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
 			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
@@ -100,17 +152,57 @@ func NewFlatNetworkSubnetInformerWithOptions(client versioned.Interface, namespa
 			Indexers:     options.Indexers,
 			Identifier:   identifier,
 		},
-	)
+	))
 }
 
 func (f *flatNetworkSubnetInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFlatNetworkSubnetInformerWithOptions(client, f.namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
+	return NewTypedFlatNetworkSubnetInformerWithOptions(client, f.namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *flatNetworkSubnetInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apisflatnetworkpandariaiov1.FlatNetworkSubnet{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *flatNetworkSubnetInformer) TypedInformer() FlatNetworkSubnetIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apisflatnetworkpandariaiov1.FlatNetworkSubnet](f.factory.InformerFor(&apisflatnetworkpandariaiov1.FlatNetworkSubnet{}, f.defaultInformer))
 }
 
 func (f *flatNetworkSubnetInformer) Lister() flatnetworkpandariaiov1.FlatNetworkSubnetLister {
 	return flatnetworkpandariaiov1.NewFlatNetworkSubnetLister(f.Informer().GetIndexer())
+}
+
+// ToTypedFlatNetworkSubnetInformer converts an untyped informer into a TypedFlatNetworkSubnetInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *FlatNetworkSubnet. If that is not the case, calling type-safe methods of the returned
+// TypedFlatNetworkSubnetInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedFlatNetworkSubnetInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedFlatNetworkSubnetInformer(informer FlatNetworkSubnetInformer) TypedFlatNetworkSubnetInformer {
+	if informer, ok := informer.(TypedFlatNetworkSubnetInformer); ok {
+		return informer
+	}
+	return &flatNetworkSubnetTypedInformerAdapter{informer}
+}
+
+type flatNetworkSubnetTypedInformerAdapter struct {
+	FlatNetworkSubnetInformer
+}
+
+func (a *flatNetworkSubnetTypedInformerAdapter) TypedInformer() FlatNetworkSubnetIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apisflatnetworkpandariaiov1.FlatNetworkSubnet](a.Informer())
+}
+
+// ToFlatNetworkSubnetIndexInformer converts an untyped informer into a FlatNetworkSubnetIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *FlatNetworkSubnet. If that is not the case, calling type-safe methods of the returned
+// FlatNetworkSubnetIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a FlatNetworkSubnetIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToFlatNetworkSubnetIndexInformer(informer cache.SharedIndexInformer) FlatNetworkSubnetIndexInformer {
+	if informer, ok := informer.(FlatNetworkSubnetIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apisflatnetworkpandariaiov1.FlatNetworkSubnet](informer)
 }

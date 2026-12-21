@@ -22,6 +22,7 @@ import (
 	context "context"
 
 	flatnetworkpandariaiov1 "github.com/cnrancher/rancher-flat-network/pkg/apis/flatnetwork.pandaria.io/v1"
+	applyconfigurationflatnetworkpandariaiov1 "github.com/cnrancher/rancher-flat-network/pkg/generated/applyconfiguration/flatnetwork.pandaria.io/v1"
 	scheme "github.com/cnrancher/rancher-flat-network/pkg/generated/clientset/versioned/scheme"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	types "k8s.io/apimachinery/pkg/types"
@@ -47,18 +48,21 @@ type FlatNetworkSubnetInterface interface {
 	List(ctx context.Context, opts metav1.ListOptions) (*flatnetworkpandariaiov1.FlatNetworkSubnetList, error)
 	Watch(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error)
 	Patch(ctx context.Context, name string, pt types.PatchType, data []byte, opts metav1.PatchOptions, subresources ...string) (result *flatnetworkpandariaiov1.FlatNetworkSubnet, err error)
+	Apply(ctx context.Context, flatNetworkSubnet *applyconfigurationflatnetworkpandariaiov1.FlatNetworkSubnetApplyConfiguration, opts metav1.ApplyOptions) (result *flatnetworkpandariaiov1.FlatNetworkSubnet, err error)
+	// Add a +genclient:noStatus comment above the type to avoid generating ApplyStatus().
+	ApplyStatus(ctx context.Context, flatNetworkSubnet *applyconfigurationflatnetworkpandariaiov1.FlatNetworkSubnetApplyConfiguration, opts metav1.ApplyOptions) (result *flatnetworkpandariaiov1.FlatNetworkSubnet, err error)
 	FlatNetworkSubnetExpansion
 }
 
 // flatNetworkSubnets implements FlatNetworkSubnetInterface
 type flatNetworkSubnets struct {
-	*gentype.ClientWithList[*flatnetworkpandariaiov1.FlatNetworkSubnet, *flatnetworkpandariaiov1.FlatNetworkSubnetList]
+	*gentype.ClientWithListAndApply[*flatnetworkpandariaiov1.FlatNetworkSubnet, *flatnetworkpandariaiov1.FlatNetworkSubnetList, *applyconfigurationflatnetworkpandariaiov1.FlatNetworkSubnetApplyConfiguration]
 }
 
 // newFlatNetworkSubnets returns a FlatNetworkSubnets
 func newFlatNetworkSubnets(c *FlatnetworkV1Client, namespace string) *flatNetworkSubnets {
 	return &flatNetworkSubnets{
-		gentype.NewClientWithList[*flatnetworkpandariaiov1.FlatNetworkSubnet, *flatnetworkpandariaiov1.FlatNetworkSubnetList](
+		gentype.NewClientWithListAndApply[*flatnetworkpandariaiov1.FlatNetworkSubnet, *flatnetworkpandariaiov1.FlatNetworkSubnetList, *applyconfigurationflatnetworkpandariaiov1.FlatNetworkSubnetApplyConfiguration](
 			"flatnetworksubnets",
 			c.RESTClient(),
 			scheme.ParameterCodec,
